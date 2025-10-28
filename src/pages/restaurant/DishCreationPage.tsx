@@ -73,7 +73,7 @@ function DishCreationPage() {
 
         try {
             setLoading(true)
-            console.log('📤 Creating new dish:', { ...dish, price, foodTags: tags })
+            console.log(' Creating new dish:', { ...dish, price, foodTags: tags })
 
             await createDishDraft({
                 restaurantId,
@@ -88,7 +88,7 @@ function DishCreationPage() {
                 navigate('/owner/dishes', { state: { restaurantId } })
             }, 1500)
         } catch (error: any) {
-            console.error('❌ Failed to create dish:', error)
+            console.error('Failed to create dish:', error)
             setSnackbar({ open: true, message: error.message || 'Failed to create dish', severity: 'error' })
         } finally {
             setLoading(false)

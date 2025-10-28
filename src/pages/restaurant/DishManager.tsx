@@ -54,7 +54,7 @@ function DishManager({ restaurantId }: Props) {
             const dishesData = await getRestaurantDishes(restaurantId)
             setDishes(Array.isArray(dishesData) ? dishesData : [])
         } catch (err) {
-            console.error('❌ Failed to load dishes:', err)
+            console.error(' Failed to load dishes:', err)
             setError('Failed to load dishes')
             setDishes([])
         } finally {

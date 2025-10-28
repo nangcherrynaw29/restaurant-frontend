@@ -22,7 +22,7 @@ export interface CreateDraftDto {
     price: number
     pictureURL: string
 }
-
+//havent implemented in UI
 export interface EditDraftDto {
     name: string
     type: string
@@ -36,25 +36,25 @@ const API_BASE = 'http://localhost:8080/api'
 // Dish API functions
 export const getRestaurantDishes = async (restaurantId: string): Promise<Dish[]> => {
     try {
-        console.log('🔄 Fetching dishes for restaurant:', restaurantId)
+        console.log(' Fetching dishes for restaurant:', restaurantId)
 
         // Use the correct URL - your backend is at /api/dishes
         const response = await axios.get(`${API_BASE}/dishes/${restaurantId}`)
 
-        console.log('✅ Dishes API response:', response.data)
-        console.log('✅ Is array?', Array.isArray(response.data))
+        console.log(' Dishes API response:', response.data)
+        console.log(' Is array?', Array.isArray(response.data))
 
         if (Array.isArray(response.data)) {
             return response.data
         } else {
-            console.error('❌ Dishes data is not an array:', response.data)
+            console.error(' Dishes data is not an array:', response.data)
             return []
         }
 
     } catch (error: any) {
-        console.error('❌ Failed to fetch dishes:', error)
-        console.error('❌ Error status:', error.response?.status)
-        console.error('❌ Error data:', error.response?.data)
+        console.error(' Failed to fetch dishes:', error)
+        console.error(' Error status:', error.response?.status)
+        console.error(' Error data:', error.response?.data)
         return []
     }
 }

@@ -21,7 +21,7 @@ function RestaurantDashboardPage() {
             setLoading(true)
             setError(null)
 
-            console.log('🔍 Checking restaurant status...')
+            console.log(' Checking restaurant status...')
             const token = getToken ? getToken() : keycloakToken
 
             if (!token) {
@@ -29,7 +29,7 @@ function RestaurantDashboardPage() {
             }
 
             const restaurantData = await checkOwnerRestaurant(token)
-            console.log('📊 API Response:', restaurantData)
+            console.log(' API Response:', restaurantData)
 
             // If API returns null or empty, treat as no restaurant yet
             if (!restaurantData) {
@@ -38,7 +38,7 @@ function RestaurantDashboardPage() {
                 setRestaurant(restaurantData)
             }
         } catch (err: any) {
-            console.error('❌ Error checking restaurant:', err)
+            console.error('Error checking restaurant:', err)
             // setError(err.message || 'Failed to check restaurant status')
         } finally {
             setLoading(false)

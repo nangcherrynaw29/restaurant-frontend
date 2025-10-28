@@ -42,7 +42,7 @@ function LandingPage() {
                                 Browse restaurants and order food
                             </Typography>
                             <Button variant="contained" fullWidth onClick={handleCustomerClick}>
-                                Order Food
+                                Explore
                             </Button>
                         </CardContent>
                     </Card>

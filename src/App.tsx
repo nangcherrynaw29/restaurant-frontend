@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage'
 import RestaurantsPage from './pages/customer/RestaurantsPage'
 import { RouteGuard } from './components/RouteGuard'
 import RestaurantDashboardPage from './pages/restaurant/RestaurantDashboardPage'
+import RestaurantLiveMenuPage from './pages/customer/RestaurantLiveMenuPage' 
 
 
 import DishManagementPage from './pages/restaurant/DishManagementPage'
@@ -17,6 +18,8 @@ function App()
                 <Routes> {/* Defines all possible routes */}
                     <Route path="/" element={<LandingPage />} />
                     <Route path="/restaurants" element={<RestaurantsPage />} />
+                    <Route path="/restaurants/:restaurantId/live-menu" element={<RestaurantLiveMenuPage />} />
+
                     <Route path="/owner/*" element={
                         <RouteGuard>  {/* Protects this route */}
                             <RestaurantDashboardPage />  {/* This handles the restaurant check */}

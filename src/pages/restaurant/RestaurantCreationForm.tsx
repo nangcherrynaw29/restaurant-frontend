@@ -59,16 +59,16 @@ function RestaurantCreationForm({ onRestaurantCreated }: Props) {
 
     const onSubmit = async (data: RestaurantFormData) => {
         try {
-            console.log('📤 Submitting restaurant data:', data)
+            console.log(' Submitting restaurant data:', data)
 
             // No need to handle tokens - axios does it automatically!
             await createRestaurantAPI(data)
 
-            console.log('✅ Restaurant created successfully!')
+            console.log(' Restaurant created successfully!')
             onRestaurantCreated()
 
         } catch (error: any) {
-            console.error('❌ Failed to create restaurant:', error)
+            console.error('Failed to create restaurant:', error)
             alert(error.message || 'Failed to create restaurant. Please try again.')
         }
     }

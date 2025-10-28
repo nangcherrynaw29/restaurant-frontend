@@ -36,7 +36,7 @@ export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO
             throw new Error('No authentication token available');
         }
 
-        console.log('🔄 Making API call with token...');
+        console.log(' Making API call with token...');
 
         const response = await axios.get('http://localhost:8080/api/restaurants/owner/restaurant', {
             headers: {
@@ -44,35 +44,35 @@ export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO
             }
         });
 
-        console.log('✅ API call successful - Restaurant found:', response.data);
+        console.log(' API call successful - Restaurant found:', response.data);
         return response.data;
 
     } catch (error: any) {
-        console.log('❌ API call status:', error.response?.status);
+        console.log(' API call status:', error.response?.status);
 
         // SPECIFICALLY HANDLE 404 - This means "no restaurant found" (not an error)
         if (error.response?.status === 404) {
-            console.log('✅ No restaurant found - this is expected for new users');
+            console.log(' No restaurant found - this is expected for new users');
             return null; // This should trigger the creation form
         }
 
         // For any other error (500, network error, etc.)
-        console.log('❌ Real error occurred:', error.response?.data || error.message);
+        console.log('❌Real error occurred:', error.response?.data || error.message);
         throw new Error(error.response?.data?.message || 'Failed to check restaurant status');
     }
 };
 export const createRestaurantAPI = async (data: RestaurantCreationRequest): Promise<RestaurantDTO> => {
     try {
-        console.log('🔄 Creating restaurant...')
-        console.log('🔍 Axios headers:', axios.defaults.headers.common) // Debug
+        console.log(' Creating restaurant...')
+        console.log(' Axios headers:', axios.defaults.headers.common) // Debug
 
         const response = await axios.post('http://localhost:8080/api/restaurants', data)
 
-        console.log('✅ Restaurant created successfully:', response.data)
+        console.log(' Restaurant created successfully:', response.data)
         return response.data
     } catch (error: any) {
-        console.error('❌ Error creating restaurant:', error)
-        console.error('❌ Error details:', error.response?.data)
+        console.error(' Error creating restaurant:', error)
+        console.error(' Error details:', error.response?.data)
 
         if (error.response?.status === 400) {
             throw new Error('Invalid restaurant data. Please check your inputs.')
