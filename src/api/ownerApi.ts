@@ -49,11 +49,16 @@ export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO
         return response.data;
     } catch (error: any) {
         console.log('❌ API call failed - Status:', error.response?.status);
+        console.log('❌ Error details:', error.response?.data);
+        console.log('❌ Full error:', error);
 
         if (error.response?.status === 404) {
             return null;
         }
-        throw error;
+
+        // Throw more detailed error
+        const errorMessage = error.response?.data || error.message || 'Unknown error';
+        throw new Error(`Server error: ${errorMessage}`);
     }
 };
 
@@ -74,3 +79,43 @@ export const createRestaurantAPI = async (data: RestaurantCreationRequest): Prom
         }
     }
 }
+
+// Add these functions to your ownerApi.ts
+
+export const closeRestaurant = async (restaurantId: string, token: string): Promise<RestaurantDTO> => {
+    try {
+        const response = await axios.patch(
+            `http://localhost:8080/api/restaurants/${restaurantId}/close`,
+            {}, // Empty body since we're just using the path variable
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        return response.data;
+    } catch (error: any) {
+        console.error('Error closing restaurant:', error);
+        throw new Error(error.response?.data?.message || 'Failed to close restaurant');
+    }
+};
+
+export const openRestaurant = async (restaurantId: string, token: string): Promise<RestaurantDTO> => {
+    try {
+        const response = await axios.patch(
+            `http://localhost:8080/api/restaurants/${restaurantId}/open`,
+            {}, // Empty body
+            {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        return response.data;
+    } catch (error: any) {
+        console.error('Error opening restaurant:', error);
+        throw new Error(error.response?.data?.message || 'Failed to open restaurant');
+    }
+};
