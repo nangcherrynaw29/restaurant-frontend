@@ -4,10 +4,13 @@ import SecurityContextProvider from './context/SecurityContextProvider'
 import LandingPage from './pages/LandingPage'
 import RestaurantsPage from './pages/customer/RestaurantsPage'
 import { RouteGuard } from './components/RouteGuard'
-import OwnerOnboarding from '../src/pages/owner/components/OwnerOnboarding' // Import our new component
+import RestaurantDashboardPage from './pages/restaurant/RestaurantDashboardPage'
 
 
-function App() {
+import DishManagementPage from './pages/restaurant/DishManagementPage'
+import CreateDishPage from './pages/restaurant/DishCreationPage'
+function App() 
+{
     return (
         <SecurityContextProvider>  {/* Wraps entire app with authentication*/}
             <Router> {/* Enables navigation between pages */}
@@ -16,9 +19,24 @@ function App() {
                     <Route path="/restaurants" element={<RestaurantsPage />} />
                     <Route path="/owner/*" element={
                         <RouteGuard>  {/* Protects this route */}
-                            <OwnerOnboarding />  {/* This handles the restaurant check */}
+                            <RestaurantDashboardPage />  {/* This handles the restaurant check */}
                         </RouteGuard>
                     } />
+                    <Route path="/owner/dishes" element={
+                        <RouteGuard>
+                            <DishManagementPage />
+                        </RouteGuard>
+                    } />
+
+                    <Route
+                        path="/owner/dishes/create"
+                        element={
+                            <RouteGuard>
+                                <CreateDishPage />
+                            </RouteGuard>
+                        }
+                    />
+
                     <Route path="*" element={<div>404 - Page Not Found</div>} />
                 </Routes>
             </Router>

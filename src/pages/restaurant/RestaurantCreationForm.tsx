@@ -1,6 +1,6 @@
 import React from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
-import { createRestaurantAPI } from '../../../api/ownerApi' // Import the real API function
+import { createRestaurantAPI } from '../../api/ownerApi' // Import the real API function
 
 // Match your backend types
 interface OpeningHour {

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useContext } from 'react'
-import SecurityContext from '../../../context/SecurityContext'
-import RestaurantCreationForm from '../../owner/components/RestaurantCreationForm'
-import OwnerDashboard from './OwnerDashboard'
-import { checkOwnerRestaurant } from '../../../api/ownerApi'
-import type { RestaurantDTO } from '../../../api/ownerApi'
+import SecurityContext from '../../context/SecurityContext'
+import RestaurantCreationForm from './RestaurantCreationForm'
+import RestaurantInfo from './RestaurantInfo'
+import { checkOwnerRestaurant } from '../../api/ownerApi'
+import type { RestaurantDTO } from '../../api/ownerApi'
 
-function OwnerOnboarding() {
+function RestaurantDashboardPage() {
     const { getToken, keycloakToken } = useContext(SecurityContext)
 
     const [restaurant, setRestaurant] = useState<RestaurantDTO | null>(null)
@@ -74,7 +74,7 @@ function OwnerOnboarding() {
     // Restaurant exists → show dashboard
     if (restaurant) {
         return (
-            <OwnerDashboard
+            <RestaurantInfo
                 restaurant={restaurant}
                 onRestaurantUpdate={handleRestaurantUpdate}
             />
@@ -89,4 +89,4 @@ function OwnerOnboarding() {
     )
 }
 
-export default OwnerOnboarding
+export default RestaurantDashboardPage
