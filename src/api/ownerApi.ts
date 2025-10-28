@@ -30,7 +30,6 @@ export interface RestaurantCreationRequest {
     openingHours: OpeningHourRequest[]
 }
 
-
 export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO | null> => {
     try {
         if (!token) {
@@ -45,37 +44,44 @@ export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO
             }
         });
 
-        console.log('✅ API call successful:', response.data);
+        console.log('✅ API call successful - Restaurant found:', response.data);
         return response.data;
-    } catch (error: any) {
-        console.log('❌ API call failed - Status:', error.response?.status);
-        console.log('❌ Error details:', error.response?.data);
-        console.log('❌ Full error:', error);
 
+    } catch (error: any) {
+        console.log('❌ API call status:', error.response?.status);
+
+        // SPECIFICALLY HANDLE 404 - This means "no restaurant found" (not an error)
         if (error.response?.status === 404) {
-            return null;
+            console.log('✅ No restaurant found - this is expected for new users');
+            return null; // This should trigger the creation form
         }
 
-        // Throw more detailed error
-        const errorMessage = error.response?.data || error.message || 'Unknown error';
-        throw new Error(`Server error: ${errorMessage}`);
+        // For any other error (500, network error, etc.)
+        console.log('❌ Real error occurred:', error.response?.data || error.message);
+        throw new Error(error.response?.data?.message || 'Failed to check restaurant status');
     }
 };
-
 export const createRestaurantAPI = async (data: RestaurantCreationRequest): Promise<RestaurantDTO> => {
     try {
-        const response = await axios.post('/api/restaurants', data)
+        console.log('🔄 Creating restaurant...')
+        console.log('🔍 Axios headers:', axios.defaults.headers.common) // Debug
+
+        const response = await axios.post('http://localhost:8080/api/restaurants', data)
+
+        console.log('✅ Restaurant created successfully:', response.data)
         return response.data
     } catch (error: any) {
-        console.error('Error creating restaurant:', error)
+        console.error('❌ Error creating restaurant:', error)
+        console.error('❌ Error details:', error.response?.data)
 
-        // Handle specific error cases
         if (error.response?.status === 400) {
             throw new Error('Invalid restaurant data. Please check your inputs.')
         } else if (error.response?.status === 409) {
             throw new Error('You already have a restaurant.')
+        } else if (error.response?.status === 401) {
+            throw new Error('Authentication failed. Please log in again.')
         } else {
-            throw new Error('Failed to create restaurant. Please try again.')
+            throw new Error(error.response?.data?.message || 'Failed to create restaurant. Please try again.')
         }
     }
 }

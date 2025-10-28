@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useContext } from 'react'
 import SecurityContext from '../../../context/SecurityContext'
 import RestaurantCreationForm from '../../owner/components/RestaurantCreationForm'
-import OwnerDashboard from './OwnerDashboard' // Import the dashboard
+import OwnerDashboard from './OwnerDashboard'
 import { checkOwnerRestaurant } from '../../../api/ownerApi'
-import type { RestaurantDTO } from '../../../api/ownerApi' // Import the DTO
+import type { RestaurantDTO } from '../../../api/ownerApi'
 
 function OwnerOnboarding() {
-    const { isAuthenticated, getToken, keycloakToken, loggedInUser, logout } = useContext(SecurityContext)
+    const { getToken, keycloakToken } = useContext(SecurityContext)
 
-    // Use the proper RestaurantDTO type
     const [restaurant, setRestaurant] = useState<RestaurantDTO | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -23,10 +22,7 @@ function OwnerOnboarding() {
             setError(null)
 
             console.log('🔍 Checking restaurant status...')
-
             const token = getToken ? getToken() : keycloakToken
-
-            console.log('🔑 Token available:', token ? 'Yes' : 'No')
 
             if (!token) {
                 throw new Error('No authentication token available')
@@ -35,22 +31,25 @@ function OwnerOnboarding() {
             const restaurantData = await checkOwnerRestaurant(token)
             console.log('📊 API Response:', restaurantData)
 
-            setRestaurant(restaurantData)
-            setLoading(false)
-
+            // If API returns null or empty, treat as no restaurant yet
+            if (!restaurantData) {
+                setRestaurant(null)
+            } else {
+                setRestaurant(restaurantData)
+            }
         } catch (err: any) {
             console.error('❌ Error checking restaurant:', err)
-            setError(err.message || 'Failed to check restaurant status')
+            // setError(err.message || 'Failed to check restaurant status')
+        } finally {
             setLoading(false)
         }
     }
 
-    // Callback function to update restaurant after changes
     const handleRestaurantUpdate = (updatedRestaurant: RestaurantDTO) => {
         setRestaurant(updatedRestaurant)
     }
 
-    // Show loading spinner while checking
+    // Loading state
     if (loading) {
         return (
             <div style={{ textAlign: 'center', padding: '50px' }}>
@@ -60,17 +59,19 @@ function OwnerOnboarding() {
         )
     }
 
-    // Show error message if something went wrong
+    // Error state (still allow retry or form)
     if (error) {
         return (
-            <div style={{ padding: '20px' }}>
+            <div style={{ padding: '20px', textAlign: 'center' }}>
                 <p>Error: {error}</p>
                 <button onClick={checkRestaurantStatus}>Try Again</button>
+                <p>or create a new restaurant:</p>
+                <RestaurantCreationForm onRestaurantCreated={checkRestaurantStatus} />
             </div>
         )
     }
 
-    // If user has restaurant, show the full dashboard
+    // Restaurant exists → show dashboard
     if (restaurant) {
         return (
             <OwnerDashboard
@@ -80,10 +81,10 @@ function OwnerOnboarding() {
         )
     }
 
-    // If no restaurant, show creation form
+    // No restaurant found → show creation form
     return (
         <div>
-            <RestaurantCreationForm onRestaurantCreated={checkRestaurantStatus}/>
+            <RestaurantCreationForm onRestaurantCreated={checkRestaurantStatus} />
         </div>
     )
 }

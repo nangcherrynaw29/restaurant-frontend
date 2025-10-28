@@ -1,17 +1,11 @@
 import { ReactNode, useEffect, useState } from "react";
 import SecurityContext from "./SecurityContext";
 import Keycloak from "keycloak-js";
+import { addAccessTokenToAuthHeader, setAccessTokenGetter } from '../services/auth'; // Import these
 
 interface IWithChildren {
     children: ReactNode;
 }
-
-// Debug the environment variables
-console.log('=== KEYCLOAK CONFIG DEBUG ===');
-console.log('VITE_KC_URL:', import.meta.env.VITE_KC_URL);
-console.log('VITE_KC_REALM:', import.meta.env.VITE_KC_REALM);
-console.log('VITE_KC_CLIENT_ID:', import.meta.env.VITE_KC_CLIENT_ID);
-console.log('VITE_REACT_APP_URL:', import.meta.env.VITE_REACT_APP_URL);
 
 const keycloak = new Keycloak({
     url: import.meta.env.VITE_KC_URL,
@@ -19,33 +13,33 @@ const keycloak = new Keycloak({
     clientId: import.meta.env.VITE_KC_CLIENT_ID,
 });
 
-// Log the actual Keycloak instance
-console.log('Keycloak instance clientId:', keycloak.clientId);
-console.log('Keycloak instance realm:', keycloak.realm);
-console.log('============================');
-
-
 export default function SecurityContextProvider({ children }: IWithChildren) {
     const [loggedInUser, setLoggedInUser] = useState<string | undefined>(undefined);
-    const [keycloakToken, setKeycloakToken] = useState<string | undefined>(undefined); // Add this
+    const [keycloakToken, setKeycloakToken] = useState<string | undefined>(undefined);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        console.log('Starting Keycloak initialization with client:', keycloak.clientId);
-
         keycloak.init({
             onLoad: 'check-sso',
             pkceMethod: 'S256',
             checkLoginIframe: false
         })
             .then((authenticated) => {
-                console.log('Keycloak initialized successfully with client:', keycloak.clientId);
-                console.log('Authenticated:', authenticated);
+                console.log('Keycloak initialized successfully');
                 setLoading(false);
                 if (authenticated) {
-                    setLoggedInUser(keycloak.tokenParsed?.preferred_username || keycloak.tokenParsed?.given_name || keycloak.tokenParsed?.email);
-                    setKeycloakToken(keycloak.token); // Store the token here
-                    console.log('🔑 Token stored:', keycloak.token ? 'Yes' : 'No');
+                    const userEmail = keycloak.tokenParsed?.preferred_username || keycloak.tokenParsed?.given_name || keycloak.tokenParsed?.email;
+                    setLoggedInUser(userEmail);
+                    setKeycloakToken(keycloak.token);
+
+                    // 🔥 CRITICAL: Configure axios with the token
+                    addAccessTokenToAuthHeader(keycloak.token);
+
+                    // 🔥 ALSO: Set up the token getter for future use
+                    setAccessTokenGetter(() => keycloak.token);
+
+                    console.log('🔑 Axios configured with token:', keycloak.token ? 'Yes' : 'No');
+                    console.log('🔑 User:', userEmail);
                 }
             })
             .catch((error) => {
@@ -70,7 +64,6 @@ export default function SecurityContextProvider({ children }: IWithChildren) {
         return !!keycloak.authenticated;
     };
 
-    // Add function to get fresh token
     const getToken = () => {
         return keycloak.token;
     };
@@ -85,8 +78,8 @@ export default function SecurityContextProvider({ children }: IWithChildren) {
             loggedInUser,
             login,
             logout,
-            keycloakToken, // Provide the stored token
-            getToken // Provide function to get fresh token
+            keycloakToken,
+            getToken
         }}>
             {children}
         </SecurityContext.Provider>
