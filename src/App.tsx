@@ -1,48 +1,59 @@
+// src/App.tsx
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import SecurityContextProvider from './context/SecurityContextProvider'
+import { BasketProvider } from './context/BasketContext' // Make sure this import is correct
 import LandingPage from './pages/LandingPage'
 import RestaurantsPage from './pages/customer/RestaurantsPage'
+import CheckoutPage from './pages/customer/CheckoutPage'
+import OrderConfirmationPage from './pages/customer/OrderConfirmationPage'
+import OrderTrackingPage  from './pages/customer/OrderTrackingPage'
+
+import RestaurantLiveMenuPage from './pages/customer/RestaurantLiveMenuPage'
+
 import { RouteGuard } from './components/RouteGuard'
 import RestaurantDashboardPage from './pages/restaurant/RestaurantDashboardPage'
-import RestaurantLiveMenuPage from './pages/customer/RestaurantLiveMenuPage' 
-
-
 import DishManagementPage from './pages/restaurant/DishManagementPage'
 import CreateDishPage from './pages/restaurant/DishCreationPage'
-function App() 
-{
+
+
+function App() {
     return (
-        <SecurityContextProvider>  {/* Wraps entire app with authentication*/}
-            <Router> {/* Enables navigation between pages */}
-                <Routes> {/* Defines all possible routes */}
-                    <Route path="/" element={<LandingPage />} />
-                    <Route path="/restaurants" element={<RestaurantsPage />} />
-                    <Route path="/restaurants/:restaurantId/live-menu" element={<RestaurantLiveMenuPage />} />
-
-                    <Route path="/owner/*" element={
-                        <RouteGuard>  {/* Protects this route */}
-                            <RestaurantDashboardPage />  {/* This handles the restaurant check */}
-                        </RouteGuard>
-                    } />
-                    <Route path="/owner/dishes" element={
-                        <RouteGuard>
-                            <DishManagementPage />
-                        </RouteGuard>
-                    } />
-
-                    <Route
-                        path="/owner/dishes/create"
-                        element={
+        <SecurityContextProvider>
+            <BasketProvider> {/* Make sure this matches the provider name */}
+                <Router>
+                    <Routes>
+                        <Route path="/" element={<LandingPage />} />
+                        <Route path="/restaurants" element={<RestaurantsPage />} />
+                        <Route path="/restaurants/:restaurantId/live-menu" element={<RestaurantLiveMenuPage />} />
+                        <Route path="/owner/*" element={
                             <RouteGuard>
-                                <CreateDishPage />
+                                <RestaurantDashboardPage />
                             </RouteGuard>
-                        }
-                    />
+                        } />
+                        // In App.tsx, add these routes:
+                        <Route path="/checkout" element={<CheckoutPage />} />
+                        <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+                        // In App.tsx, add the tracking route
+                        <Route path="/track-order/:orderId" element={<OrderTrackingPage />} />
+                        <Route path="/owner/dishes" element={
+                            <RouteGuard>
+                                <DishManagementPage />
+                            </RouteGuard>
+                        } />
+                        <Route
+                            path="/owner/dishes/create"
+                            element={
+                                <RouteGuard>
+                                    <CreateDishPage />
+                                </RouteGuard>
+                            }
+                        />
 
-                    <Route path="*" element={<div>404 - Page Not Found</div>} />
-                </Routes>
-            </Router>
+                        <Route path="*" element={<div>404 - Page Not Found</div>} />
+                    </Routes>
+                </Router>
+            </BasketProvider>
         </SecurityContextProvider>
     )
 }
