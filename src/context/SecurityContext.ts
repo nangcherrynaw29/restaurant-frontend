@@ -5,8 +5,8 @@ export interface ISecurityContext {
     loggedInUser: string | undefined
     login: () => void
     logout: () => void
-    keycloakToken?: string // Add this
-    getToken?: () => string | undefined // Add this
+    keycloakToken?: string 
+    getToken?: () => string | undefined 
 }
 
 export default createContext<ISecurityContext>({

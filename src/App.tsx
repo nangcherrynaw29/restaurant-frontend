@@ -1,4 +1,3 @@
-// src/App.tsx
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import SecurityContextProvider from './context/SecurityContextProvider'
@@ -6,8 +5,8 @@ import { BasketProvider } from './context/BasketContext' // Make sure this impor
 import LandingPage from './pages/LandingPage'
 import RestaurantsPage from './pages/customer/RestaurantsPage'
 import CheckoutPage from './pages/customer/CheckoutPage'
-import OrderConfirmationPage from './pages/customer/OrderConfirmationPage'
 import OrderTrackingPage  from './pages/customer/OrderTrackingPage'
+import RestaurantOrdersPage from './pages/restaurant/RestaurantOrdersPage'
 
 import RestaurantLiveMenuPage from './pages/customer/RestaurantLiveMenuPage'
 
@@ -20,7 +19,7 @@ import CreateDishPage from './pages/restaurant/DishCreationPage'
 function App() {
     return (
         <SecurityContextProvider>
-            <BasketProvider> {/* Make sure this matches the provider name */}
+            <BasketProvider> 
                 <Router>
                     <Routes>
                         <Route path="/" element={<LandingPage />} />
@@ -33,8 +32,6 @@ function App() {
                         } />
                         // In App.tsx, add these routes:
                         <Route path="/checkout" element={<CheckoutPage />} />
-                        <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
-                        // In App.tsx, add the tracking route
                         <Route path="/track-order/:orderId" element={<OrderTrackingPage />} />
                         <Route path="/owner/dishes" element={
                             <RouteGuard>
@@ -46,6 +43,14 @@ function App() {
                             element={
                                 <RouteGuard>
                                     <CreateDishPage />
+                                </RouteGuard>
+                            }
+                        />
+                        <Route
+                            path="/owner/orders"
+                            element={
+                                <RouteGuard>
+                                    <RestaurantOrdersPage />
                                 </RouteGuard>
                             }
                         />

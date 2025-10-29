@@ -32,10 +32,10 @@ export default function SecurityContextProvider({ children }: IWithChildren) {
                     setLoggedInUser(userEmail);
                     setKeycloakToken(keycloak.token);
 
-                    // 🔥 CRITICAL: Configure axios with the token
+                    // Configure axios with the token
                     addAccessTokenToAuthHeader(keycloak.token);
 
-                    // 🔥 ALSO: Set up the token getter for future use
+                    // Set up the token getter for future use
                     setAccessTokenGetter(() => keycloak.token);
 
                     console.log('🔑 Axios configured with token:', keycloak.token ? 'Yes' : 'No');

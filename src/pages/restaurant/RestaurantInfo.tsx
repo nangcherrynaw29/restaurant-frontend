@@ -17,6 +17,7 @@ import {
     Snackbar
 } from '@mui/material'
 import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu'
+import { ListAlt } from '@mui/icons-material'
 
 interface Restaurant {
     restaurantId?: string
@@ -103,6 +104,14 @@ function RestaurantInfo({ restaurant, onRestaurantUpdate }: Props) {
         }
     }
 
+    const handleManageOrders = () => {
+        if (restaurant?.restaurantId) {
+            navigate('/owner/orders', {
+                state: { restaurantId: restaurant.restaurantId }
+            })
+        }
+    }
+
     const handleCloseSnackbar = () => {
         setSnackbar({ ...snackbar, open: false })
     }
@@ -123,7 +132,7 @@ function RestaurantInfo({ restaurant, onRestaurantUpdate }: Props) {
             <Paper elevation={1} sx={{ p: 2, mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h5" gutterBottom>
-                         Dashboard
+                        Dashboard
                     </Typography>
                     <Typography variant="body1" color="text.secondary">
                         Welcome, {loggedInUser || 'User'}
@@ -137,6 +146,14 @@ function RestaurantInfo({ restaurant, onRestaurantUpdate }: Props) {
                         sx={{ minWidth: '160px' }}
                     >
                         Manage Dishes
+                    </Button>
+                    <Button
+                        variant="contained"
+                        startIcon={<ListAlt />}
+                        onClick={handleManageOrders}
+                        sx={{ minWidth: '160px' }}
+                    >
+                        Manage Orders
                     </Button>
                     <Button
                         variant="outlined"
@@ -182,8 +199,6 @@ function RestaurantInfo({ restaurant, onRestaurantUpdate }: Props) {
                         </CardContent>
                     </Card>
                 </Grid>
-
-
 
                 {/* Restaurant Details Card */}
                 <Grid item xs={12} md={4}>

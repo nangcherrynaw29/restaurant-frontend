@@ -57,7 +57,7 @@ export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO
         }
 
         // For any other error (500, network error, etc.)
-        console.log('❌Real error occurred:', error.response?.data || error.message);
+        console.log('Real error occurred:', error.response?.data || error.message);
         throw new Error(error.response?.data?.message || 'Failed to check restaurant status');
     }
 };
