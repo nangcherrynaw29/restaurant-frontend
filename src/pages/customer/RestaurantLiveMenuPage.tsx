@@ -22,6 +22,10 @@ import {
     ListItem,
     ListItemText,
     ListItemSecondaryAction,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
 } from '@mui/material';
 import {
     ArrowBack,
@@ -49,6 +53,8 @@ export interface RestaurantInfo {
     manuallyClosed: boolean;
 }
 
+type SortOption = 'default' | 'price-low' | 'price-high';
+
 const RestaurantLiveMenuPage: React.FC = () => {
     const { restaurantId } = useParams<{ restaurantId: string }>();
     const navigate = useNavigate();
@@ -66,6 +72,7 @@ const RestaurantLiveMenuPage: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [snackbar, setSnackbar] = useState({ open: false, message: '' });
     const [basketOpen, setBasketOpen] = useState(false);
+    const [sortOption, setSortOption] = useState<SortOption>('default');
 
     useEffect(() => {
         if (restaurantId) {
@@ -115,6 +122,25 @@ const RestaurantLiveMenuPage: React.FC = () => {
         }
     };
 
+    // Sort menu items based on selected option
+    const getSortedMenuItems = (): LiveMenuItem[] => {
+        const itemsToSort = [...menuItems];
+
+        switch (sortOption) {
+            case 'price-low':
+                return itemsToSort.sort((a, b) => a.price - b.price);
+            case 'price-high':
+                return itemsToSort.sort((a, b) => b.price - a.price);
+            case 'default':
+            default:
+                return itemsToSort;
+        }
+    };
+
+    const handleSortChange = (event: any) => {
+        setSortOption(event.target.value as SortOption);
+    };
+
     // In RestaurantLiveMenuPage.tsx - update handleAddToBasket
     const handleAddToBasket = async (dish: LiveMenuItem) => {
         if (!dish.available || !restaurantId) return;
@@ -156,6 +182,8 @@ const RestaurantLiveMenuPage: React.FC = () => {
             </Container>
         );
     }
+
+    const sortedMenuItems = getSortedMenuItems();
 
     return (
         <>
@@ -220,12 +248,29 @@ const RestaurantLiveMenuPage: React.FC = () => {
                     </Box>
                 ) : (
                     <Box>
-                        <Typography variant="h5" gutterBottom sx={{ mb: 3 }}>
-                            Menu
-                        </Typography>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                            <Typography variant="h5" gutterBottom sx={{ mb: 0 }}>
+                                Menu
+                            </Typography>
+
+                            {/* Sort Dropdown */}
+                            <FormControl sx={{ minWidth: 200 }} size="small">
+                                <InputLabel id="sort-select-label">Sort by</InputLabel>
+                                <Select
+                                    labelId="sort-select-label"
+                                    value={sortOption}
+                                    label="Sort by"
+                                    onChange={handleSortChange}
+                                >
+                                    <MenuItem value="default">Default Order</MenuItem>
+                                    <MenuItem value="price-low">Price: Low to High</MenuItem>
+                                    <MenuItem value="price-high">Price: High to Low</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Box>
 
                         <Grid container spacing={2}>
-                            {menuItems.map((item) => {
+                            {sortedMenuItems.map((item) => {
                                 const quantity = getItemQuantity(item.dishId);
                                 return (
                                     <Grid item xs={12} key={item.dishId}>

@@ -1,7 +1,7 @@
 import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import SecurityContextProvider from './context/SecurityContextProvider'
-import { BasketProvider } from './context/BasketContext' // Make sure this import is correct
+import { BasketProvider } from './context/BasketContext'
 import LandingPage from './pages/LandingPage'
 import RestaurantsPage from './pages/customer/RestaurantsPage'
 import CheckoutPage from './pages/customer/CheckoutPage'
