@@ -19,7 +19,7 @@ import {
     ListItemText,
     Stack,
 } from '@mui/material';
-import { ArrowBack, Restaurant, Euro, Schedule, Check, Close, LocalShipping } from '@mui/icons-material';
+import { ArrowBack, Restaurant, Euro, Schedule, Check, Close, LocalShipping, ContentCopy, Share } from '@mui/icons-material';
 import { getOrderTracking, type OrderTrackingResponse } from '../../api/basketApi';
 
 // Updated order steps based on your backend OrderStatus
@@ -41,6 +41,7 @@ const OrderTrackingPage: React.FC = () => {
     const [order, setOrder] = useState<OrderTrackingResponse | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [copySuccess, setCopySuccess] = useState(false);
 
     useEffect(() => {
         if (orderId) {
@@ -58,6 +59,45 @@ const OrderTrackingPage: React.FC = () => {
             setError(err.message);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const copyTrackingLink = async () => {
+        const trackingUrl = `${window.location.origin}/order-tracking/${orderId}`;
+        try {
+            await navigator.clipboard.writeText(trackingUrl);
+            setCopySuccess(true);
+            setTimeout(() => setCopySuccess(false), 3000);
+        } catch (err) {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = trackingUrl;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            setCopySuccess(true);
+            setTimeout(() => setCopySuccess(false), 3000);
+        }
+    };
+
+    const shareOrder = async () => {
+        const trackingUrl = `${window.location.origin}/order-tracking/${orderId}`;
+        const shareData = {
+            title: 'Order Tracking',
+            text: `Track your order #${orderId?.substring(0, 8).toUpperCase()}`,
+            url: trackingUrl,
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (err) {
+                console.log('Error sharing:', err);
+            }
+        } else {
+            // Fallback to copy
+            copyTrackingLink();
         }
     };
 
@@ -127,6 +167,49 @@ const OrderTrackingPage: React.FC = () => {
                     </Typography>
                 )}
             </Box>
+
+            {/* Order Confirmation Banner */}
+            {order && order.status === 'PENDING' && (
+                <Paper sx={{ p: 3, mb: 3, backgroundColor: 'success.light', color: 'success.contrastText' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+                        <Box>
+                            <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>
+                                Order Confirmed!
+                            </Typography>
+                            <Typography variant="body2">
+                                Save this link to track your order status. You can return anytime to check progress.
+                            </Typography>
+                        </Box>
+                        <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+                            <Button
+                                variant="contained"
+                                startIcon={<ContentCopy />}
+                                onClick={copyTrackingLink}
+                                sx={{ backgroundColor: 'white', color: 'success.main', '&:hover': { backgroundColor: 'grey.100' } }}
+                            >
+                                {copySuccess ? 'Copied!' : 'Copy Link'}
+                            </Button>
+                            {navigator.share && (
+                                <Button
+                                    variant="outlined"
+                                    startIcon={<Share />}
+                                    onClick={shareOrder}
+                                    sx={{ borderColor: 'white', color: 'white', '&:hover': { borderColor: 'grey.300', backgroundColor: 'rgba(255,255,255,0.1)' } }}
+                                >
+                                    Share
+                                </Button>
+                            )}
+                        </Stack>
+                    </Box>
+
+                    {/* Tracking URL display */}
+                    <Paper sx={{ p: 2, mt: 2, backgroundColor: 'rgba(255,255,255,0.9)' }}>
+                        <Typography variant="body2" sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
+                            {`${window.location.origin}/order-tracking/${orderId}`}
+                        </Typography>
+                    </Paper>
+                </Paper>
+            )}
 
             {/* Error Alert */}
             {error && (
@@ -280,14 +363,7 @@ const OrderTrackingPage: React.FC = () => {
                                 <Typography variant="body2" color="text.secondary">Order Date:</Typography>
                                 <Typography variant="body2">{formatDate(order.createdAt)}</Typography>
                             </Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <Typography variant="body2" color="text.secondary">Current Status:</Typography>
-                                <Chip
-                                    size="small"
-                                    label={order.status.replace(/_/g, ' ')}
-                                    color={getStatusColor(order.status)}
-                                />
-                            </Box>
+
                         </Stack>
                     </Paper>
 

@@ -32,8 +32,8 @@ function App() {
                         } />
                         // In App.tsx, add these routes:
                         <Route path="/checkout" element={<CheckoutPage />} />
-                        <Route path="/track-order/:orderId" element={<OrderTrackingPage />} />
-                        <Route path="/owner/dishes" element={
+                        // In your App.tsx or routing file
+                        <Route path="/order-tracking/:orderId" element={<OrderTrackingPage />} />                        <Route path="/owner/dishes" element={
                             <RouteGuard>
                                 <DishManagementPage />
                             </RouteGuard>

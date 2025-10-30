@@ -85,7 +85,7 @@ const CheckoutPage: React.FC = () => {
 
             // Clear basket and navigate to success
             clearBasket();
-            navigate(`/track-order/${orderId}`);
+            navigate(`/order-tracking/${orderId}`);
 
 
         } catch (err: any) {
