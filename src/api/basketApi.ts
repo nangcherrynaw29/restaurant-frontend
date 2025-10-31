@@ -36,7 +36,6 @@ export interface Order {
     status: string;
     orderNumber: string;
     totalPrice: number;
-    // Add other order fields you get from backend
 }
 
 export interface OrderItemResponse {

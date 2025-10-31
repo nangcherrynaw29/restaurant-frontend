@@ -1,5 +1,5 @@
-// src/pages/customer/CheckoutPage.tsx
 import React, { useState } from 'react';
+
 import { useNavigate } from 'react-router-dom';
 import {
     Container,
@@ -22,7 +22,6 @@ const CheckoutPage: React.FC = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Customer form state
     const [customerInfo, setCustomerInfo] = useState({
         customerName: '',
         customerEmail: '',

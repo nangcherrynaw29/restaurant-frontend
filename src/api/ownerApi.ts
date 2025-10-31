@@ -50,13 +50,11 @@ export const checkOwnerRestaurant = async (token: string): Promise<RestaurantDTO
     } catch (error: any) {
         console.log(' API call status:', error.response?.status);
 
-        // SPECIFICALLY HANDLE 404 - This means "no restaurant found" (not an error)
         if (error.response?.status === 404) {
             console.log(' No restaurant found - this is expected for new users');
             return null; // This should trigger the creation form
         }
 
-        // For any other error (500, network error, etc.)
         console.log('Real error occurred:', error.response?.data || error.message);
         throw new Error(error.response?.data?.message || 'Failed to check restaurant status');
     }
@@ -86,13 +84,12 @@ export const createRestaurantAPI = async (data: RestaurantCreationRequest): Prom
     }
 }
 
-// Add these functions to your ownerApi.ts
 
 export const closeRestaurant = async (restaurantId: string, token: string): Promise<RestaurantDTO> => {
     try {
         const response = await axios.patch(
             `http://localhost:8080/api/restaurants/${restaurantId}/close`,
-            {}, // Empty body since we're just using the path variable
+            {}, 
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -111,7 +108,7 @@ export const openRestaurant = async (restaurantId: string, token: string): Promi
     try {
         const response = await axios.patch(
             `http://localhost:8080/api/restaurants/${restaurantId}/open`,
-            {}, // Empty body
+            {},
             {
                 headers: {
                     'Authorization': `Bearer ${token}`,
